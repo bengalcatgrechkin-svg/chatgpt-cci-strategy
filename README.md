@@ -31,3 +31,9 @@ python -m cci_divergence.backtesting.report_e8 \
 ```
 
 Данные берутся из публичного Binance Data Vision; SHA-256 всех 35 архивов закреплены в [манифесте](docs/evidence/e8-binance-ethusdt-2026-11.json). Результаты `trades.csv`, `attempts.csv`, `metrics.csv` и `manifest.json` создаются локально. Генератор отчёта добавляет сопоставленные сделки на общих сигналах, недельные CSV и сравнение издержек по всем конфигурациям.
+
+## V2: независимые экстремумы, шок и волатильность
+
+- [Правила V2](docs/V2_PROTOCOL.md) · [Отчёт](docs/V2_REPORT.md) · [96×2: таблица](docs/results/all_96_v2_by_timeframe.csv).
+- Воспроизведение на тех же закреплённых архивах: `sh scripts/run_matrix96_v2.sh`. Проверка результатов: `python scripts/verify_matrix96_v2.py`.
+- V1 по-прежнему доступен отдельно. V2 — историческое исследование, не подтверждённая система исполнения.

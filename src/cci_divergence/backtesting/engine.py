@@ -28,6 +28,18 @@ class Signal:
 
 
 @dataclass(frozen=True)
+class OrderPolicy:
+    """Optional V2 placement parameters frozen on the decision bar."""
+
+    exit: ExitConfig
+    limit_offset_atr: float
+    limit_ttl_bars: int
+    guard_reason: str | None = None
+    chase_atr: float = 0.35
+    stop_fraction_cap: float = 0.02
+
+
+@dataclass(frozen=True)
 class Settings:
     tf_minutes: int
     exit: ExitConfig
@@ -80,6 +92,8 @@ def run_backtest(
     constraint: bool,
     mark_bars: list[Bar] | None = None,
     keep_equity: bool = True,
+    order_policies: dict[str, OrderPolicy] | None = None,
+    blocked_minutes: frozenset[int] = frozenset(),
 ) -> dict:
     """Run one config. Close-map keys are known-at indices; funding is (rate, mark|None).
 
@@ -103,6 +117,13 @@ def run_backtest(
         if sig.minute < 0 or sig.minute >= n:
             attempts.append((sig.key, sig.minute, "outside_window"))
             continue
+        policy = None if order_policies is None else order_policies[sig.key]
+        if policy is not None and policy.guard_reason is not None:
+            attempts.append((sig.key, sig.minute, policy.guard_reason))
+            continue
+        if sig.minute in blocked_minutes:
+            attempts.append((sig.key, sig.minute, "impulse_at_decision"))
+            continue
         if sig.minute < busy_until:
             attempts.append((sig.key, sig.minute, "busy"))
             continue
@@ -119,7 +140,8 @@ def run_backtest(
         i = sig.minute
         intrabar = False
         if resting:
-            ref = sig.close - sign * s.limit_offset_atr * sig.atr
+            offset = s.limit_offset_atr if policy is None else policy.limit_offset_atr
+            ref = sig.close - sign * offset * sig.atr
             if ref <= 0 or sign * (bars[i].open - ref) <= 0:
                 attempts.append((sig.key, sig.minute, "limit_not_passive"))
                 continue
@@ -127,8 +149,14 @@ def run_backtest(
         else:
             ref = bars[i].open
             fill = ref * (1 + sign * s.slip_bps / 10000)
+            if policy is not None and sign * (fill - sig.close) > policy.chase_atr * sig.atr:
+                attempts.append((sig.key, sig.minute, "chase_gap"))
+                continue
+        if policy is not None and sign * (fill - sig.pivot) <= 0:
+            attempts.append((sig.key, sig.minute, "pivot_breached_at_placement"))
+            continue
         plan = make_exit_plan(
-            s.exit,
+            s.exit if policy is None else policy.exit,
             side=sig.side,
             entry=fill,
             atr=sig.atr,
@@ -139,9 +167,13 @@ def run_backtest(
         if plan is None:
             attempts.append((sig.key, sig.minute, "exit_ineligible"))
             continue
+        if policy is not None and plan.risk_per_unit > fill * policy.stop_fraction_cap:
+            attempts.append((sig.key, sig.minute, "stop_above_risk_cap"))
+            continue
         if resting:
-            end = min(n, i + s.limit_ttl_bars * s.tf_minutes)
-            while i < end:
+            ttl = s.limit_ttl_bars if policy is None else policy.limit_ttl_bars
+            end = min(n, i + ttl * s.tf_minutes)
+            while i < end and i not in blocked_minutes:
                 bar = bars[i]
                 open_through = sign * (bar.open - ref) < 0
                 range_through = bar.low < ref if sign == 1 else bar.high > ref
@@ -149,6 +181,11 @@ def run_backtest(
                     intrabar = not open_through
                     break
                 i += 1
+            if i < end and i in blocked_minutes:
+                # Flag comes from a prior closed minute, never this minute's range.
+                busy_until = i
+                attempts.append((sig.key, sig.minute, "impulse_pending_cancelled"))
+                continue
             if i == end:
                 busy_until = end
                 attempts.append(
