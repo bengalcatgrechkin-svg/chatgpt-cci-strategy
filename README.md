@@ -37,3 +37,8 @@ python -m cci_divergence.backtesting.report_e8 \
 - [Правила V2](docs/V2_PROTOCOL.md) · [Отчёт](docs/V2_REPORT.md) · [96×2: таблица](docs/results/all_96_v2_by_timeframe.csv).
 - Воспроизведение на тех же закреплённых архивах: `sh scripts/run_matrix96_v2.sh`. Проверка результатов: `python scripts/verify_matrix96_v2.py`.
 - V1 по-прежнему доступен отдельно. V2 — историческое исследование, не подтверждённая система исполнения.
+
+## V3: подтверждение ценой и разбор комиссий
+
+[Результаты V3](docs/V3_REPORT.md) · [Протокол](docs/V3_PROTOCOL.md) · [CSV сравнения](docs/results/v3_frozen_comparison.csv).
+`sh scripts/run_matrix96_v3.sh` воспроизводит сравнение на четырёх окнах. Продакшн и реальные ордера не входят в проект.

@@ -37,6 +37,7 @@ class OrderPolicy:
     guard_reason: str | None = None
     chase_atr: float = 0.35
     stop_fraction_cap: float = 0.02
+    cost_target_share_cap: float | None = None
 
 
 @dataclass(frozen=True)
@@ -80,6 +81,13 @@ class Settings:
             raise ValueError("invalid execution parameters")
         if self.execution not in ("market", "near_limit"):
             raise ValueError("unknown execution")
+
+
+def cost_target_share(entry: float, target: float | None, *, resting: bool) -> float:
+    """V3: stress maker/taker + adverse exit slip divided by planned target move."""
+    movement = abs(target - entry) / entry if target is not None and entry > 0 else 0.0
+    budget = 0.0018 if resting else 0.0028  # 4+8+6 vs 8+6+8+6 bps
+    return budget / movement if movement > 0 else float("inf")
 
 
 def run_backtest(
@@ -169,6 +177,13 @@ def run_backtest(
             continue
         if policy is not None and plan.risk_per_unit > fill * policy.stop_fraction_cap:
             attempts.append((sig.key, sig.minute, "stop_above_risk_cap"))
+            continue
+        if (
+            policy is not None
+            and policy.cost_target_share_cap is not None
+            and cost_target_share(fill, plan.target, resting=resting) > policy.cost_target_share_cap
+        ):
+            attempts.append((sig.key, sig.minute, "stress_cost_above_target_budget"))
             continue
         if resting:
             ttl = s.limit_ttl_bars if policy is None else policy.limit_ttl_bars
