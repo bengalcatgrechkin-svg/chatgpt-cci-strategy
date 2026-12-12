@@ -1,0 +1,32 @@
+{
+  "symbol": "ETHUSDT",
+  "interval": "15m",
+  "requested_start_utc": "2026-11-12T11:15:00+00:00",
+  "requested_end_utc": "2026-12-12T11:15:00+00:00",
+  "cci_periods": [
+    14,
+    20,
+    30,
+    40
+  ],
+  "pivot_left_bars": 3,
+  "pivot_right_bars": 3,
+  "horizons_in_candles": [
+    5,
+    10,
+    20,
+    40,
+    80
+  ],
+  "integrity": {
+    "rows": 2880,
+    "start_utc": "2026-11-12T11:15:00+00:00",
+    "end_utc": "2026-12-12T11:00:00+00:00",
+    "duplicate_timestamps": 0,
+    "gap_count": 0,
+    "expected_interval_minutes": 15
+  },
+  "event_count": 664,
+  "cohort_count": 40,
+  "interpretation": "Descriptive historical event study; not a trade simulation or profitability test."
+}
