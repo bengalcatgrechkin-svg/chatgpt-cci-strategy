@@ -1,0 +1,31 @@
+name: Binance data integrity validation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-archives:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate daily ZIP archives and minute data
+        run: |
+          python scripts/validate_binance_klines.py \
+            --data-dir "CCI_data/data/futures/um/daily/klines/ETHUSDT/1m/2026-11-12_2026-12-12" \
+            --symbol ETHUSDT \
+            --start-utc "2026-11-12T09:00:00Z" \
+            --end-utc "2026-12-11T09:00:00Z" \
+            --report "results/data_integrity/ethusdt_29d_validation.json"
+      - name: Upload integrity report
+        uses: actions/upload-artifact@v4
+        with:
+          name: ethusdt-29d-data-integrity-report
+          path: results/data_integrity/ethusdt_29d_validation.json
+          if-no-files-found: error
+          retention-days: 30
