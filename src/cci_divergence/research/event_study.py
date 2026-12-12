@@ -64,6 +64,19 @@ def _atr(frame: pd.DataFrame, period: int = 14) -> pd.Series:
     return true_range.rolling(period, min_periods=period).mean()
 
 
+def build_indicator_frame(candles: pd.DataFrame, cci_periods: Iterable[int] = CCI_PERIODS) -> pd.DataFrame:
+    """Calculate and return the full indicator time series used by the study."""
+    result = pd.DataFrame(index=candles.index)
+    for period in cci_periods:
+        result[f"cci_{int(period)}"] = calculate_cci(
+            candles["high"], candles["low"], candles["close"], int(period)
+        )
+    result["atr14"] = _atr(candles)
+    median_volume = candles["volume"].rolling(20, min_periods=10).median()
+    result["relative_volume20"] = candles["volume"] / median_volume.replace(0, np.nan)
+    return result
+
+
 def _describe(values: Iterable[float]) -> dict:
     series = pd.Series(list(values), dtype="float64").replace([np.inf, -np.inf], np.nan).dropna()
     if series.empty:
@@ -222,6 +235,7 @@ def run_study(
     candles = BybitMarketData().fetch_ohlcv(symbol, interval, start_ms, end_ms)
     output_dir.mkdir(parents=True, exist_ok=True)
     candles.to_csv(output_dir / "candles.csv")
+    build_indicator_frame(candles).to_csv(output_dir / "indicators.csv")
     events, cohorts, integrity = build_event_tables(candles, symbol=symbol, interval=interval)
     events.to_csv(output_dir / "events.csv", index=False)
     cohorts.to_json(output_dir / "cohort_summary.json", orient="records", indent=2)
