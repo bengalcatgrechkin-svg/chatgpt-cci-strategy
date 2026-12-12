@@ -22,3 +22,6 @@ build/
 /results/monthly/
 /results/annual/
 /results/comparisons/
+/pilot_data/
+/results/e8_*/
+/research_plan/

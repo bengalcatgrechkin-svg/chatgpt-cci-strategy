@@ -64,10 +64,6 @@ def load_binance_1m(data_dir: Path, symbol: str, start: pd.Timestamp, end: pd.Ti
         raise ValueError("start must be minute-aligned")
     if end <= start or end != end.floor("min"):
         raise ValueError("invalid time window: require minute-aligned end > start")
-    if start != start.normalize() + pd.Timedelta(hours=9) or end != end.normalize() + pd.Timedelta(hours=9):
-        raise ValueError("this dataset window must start and end at 09:00 UTC")
-    if (end - start) % pd.Timedelta(days=1) != pd.Timedelta(0):
-        raise ValueError("window must contain a whole number of UTC days")
 
     chunks = []
     day = start.date()

@@ -1,42 +1,33 @@
-# CCI Divergence Research Bot
+# CCI Divergence Research
 
-Research-first Python project for detecting CCI/price divergences on Bybit market data.
+Воспроизводимый исторический бэктест **96 семейств CCI-дивергенций**, 15m/1h, Binance USD-M ETHUSDT. В каждом окне — 3 840 конфигураций до сценариев издержек и двух режимов учёта. Программа не выставляет ордера и не нуждается в биржевых ключах.
 
-> **Safety and scope:** this repository starts as a historical research and paper-trading scaffold. It does not place real orders and contains no exchange credentials.
+- [Полный отчёт](docs/MATRIX_REPORT.md) · [матрица 96×2 ТФ](docs/results/all_96_by_timeframe.csv) · [протокол сравнения](docs/MATRIX_PROTOCOL.md).
+- [Рабочее ТЗ](docs/WORKING_TZ.txt) · [правила выходов](docs/EXIT_RULES_V1.md) · [отдельный отчёт пилота E8](docs/E8_REPORT.md).
+- Исторический описательный анализ хранится в [архиве артефактов](review_files/README.md). Это не торговый PnL.
 
-## Initial status
+## Полная матрица
 
-- [x] Project layout and configuration scaffold
-- [x] Pure CCI calculation module with unit tests
-- [ ] Bybit historical-data adapter
-- [ ] Confirmed-pivot detection (no look-ahead)
-- [ ] Regular/hidden divergence detection (2, 3, 4+ pivots)
-- [ ] Event-driven backtester with fees, funding and slippage
-- [ ] Walk-forward and out-of-sample evaluation
-- [ ] Telegram notifications (owner allowlist)
-- [ ] Paper-trading simulation
-
-## Quick start
-
-Python 3.11+ is recommended.
-
-```bash
-python -m venv .venv
-# Windows: .venv\Scripts\activate
-# macOS/Linux: source .venv/bin/activate
-python -m pip install -e ".[dev]"
-pytest
+```sh
+python -m pip install -e '.[dev]'
+python -m pytest -q
+python scripts/fetch_e8_pilot_data.py
+python scripts/fetch_matrix_data.py
+sh scripts/run_matrix96.sh
 ```
 
-Copy `.env.example` to `.env` only when configuring local integrations. Never commit `.env` or API keys.
+Результаты записываются в `results/e8_matrix96/`: `month/`, `year/`, `filters/`, `report/`. Исторический год предшествует ноябрю; это непересекающаяся проверка переносимости, а не форвард. Устойчивого лидера, выбранного по ноябрю, не найдено.
 
-## Design principles
+## Отдельное воспроизведение пилота E8 (Python 3.11+)
 
-1. A pivot is usable only after its right-side confirmation candles have closed.
-2. Signal timestamps use confirmation time, not the historical pivot candle time.
-3. No future candle data may influence a signal or simulated fill.
-4. Every experiment records parameters, code version, data range and costs.
-5. Gross and net performance are reported separately.
-6. Backtests and paper trading are research tools, not evidence of future returns.
+```sh
+python -m pip install -e '.[dev]'
+python -m pytest -q
+python scripts/fetch_e8_pilot_data.py
+sh scripts/run_e8_pilot.sh --output results/e8_base
+sh scripts/run_e8_pilot.sh --maker-bps 4 --taker-bps 8 --slip-bps 6 --output results/e8_stress
+python -m cci_divergence.backtesting.report_e8 \
+  --base results/e8_base --stress results/e8_stress --output results/e8_report
+```
 
-See [docs/RESEARCH_PLAN.md](docs/RESEARCH_PLAN.md) for the staged implementation plan.
+Данные берутся из публичного Binance Data Vision; SHA-256 всех 35 архивов закреплены в [манифесте](docs/evidence/e8-binance-ethusdt-2026-11.json). Результаты `trades.csv`, `attempts.csv`, `metrics.csv` и `manifest.json` создаются локально. Генератор отчёта добавляет сопоставленные сделки на общих сигналах, недельные CSV и сравнение издержек по всем конфигурациям.
