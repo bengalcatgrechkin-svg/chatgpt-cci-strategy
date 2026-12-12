@@ -26,7 +26,7 @@ def normalize_ohlcv(rows: list[list[Any]]) -> pd.DataFrame:
         })
 
     frame = pd.DataFrame(rows, columns=COLUMNS)
-    frame["timestamp"] = pd.to_datetime(frame["timestamp"], unit="ms", utc=True)
+    frame["timestamp"] = pd.to_datetime(frame["timestamp"], unit="ms", utc=True).astype("datetime64[ns, UTC]")
     for column in COLUMNS[1:]:
         frame[column] = pd.to_numeric(frame[column], errors="raise").astype(float)
 
