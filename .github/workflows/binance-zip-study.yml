@@ -23,12 +23,12 @@ jobs:
             --data-dir "CCI_data/data/futures/um/daily/klines/ETHUSDT/1m/2026-11-12_2026-12-12" \
             --symbol ETHUSDT \
             --start-utc "2026-11-12T09:00:00Z" \
-            --end-utc "2026-12-12T09:00:00Z" \
-            --output "results/binance_30d"
+            --end-utc "2026-12-11T09:00:00Z" \
+            --output "results/binance_29d"
       - name: Upload validated data and descriptive reports
         uses: actions/upload-artifact@v4
         with:
-          name: ethusdt-binance-30d-cci-descriptive-study
-          path: results/binance_30d/
+          name: ethusdt-binance-29d-cci-descriptive-study
+          path: results/binance_29d/
           if-no-files-found: error
           retention-days: 30
