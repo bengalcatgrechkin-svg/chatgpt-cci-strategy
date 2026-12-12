@@ -54,7 +54,7 @@ def test_load_binance_zip_checks_checksum_and_exact_utc_window(tmp_path):
             zf.writestr(f"ETHUSDT-1m-{date}.csv", csv_buffer.getvalue())
         digest = hashlib.sha256(archive.read_bytes()).hexdigest()
         (tmp_path / f"{archive.name}.CHECKSUM").write_text(
-            f"{digest}  {archive.name}\\n"
+            f"{digest}  {archive.name}\n"
         )
 
     result = load_binance_1m(
