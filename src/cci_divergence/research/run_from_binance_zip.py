@@ -27,6 +27,32 @@ def _daily_paths(data_dir: Path, symbol: str, day: date) -> tuple[Path, Path]:
     return data_dir / stem, data_dir / f"{stem}.CHECKSUM"
 
 
+def _read_kline_csv(csv_bytes: bytes, archive_name: str) -> pd.DataFrame:
+    """Read both Binance CSV layouts: older headerless files and newer headed files."""
+    raw = pd.read_csv(
+        io.BytesIO(csv_bytes), header=None, names=BINANCE_COLUMNS, dtype=str
+    )
+    if raw.empty:
+        raise ValueError(f"{archive_name}: empty CSV")
+
+    # Binance USD-M daily kline archives may include a column-name row.
+    # Since the CSV is read with header=None, that row otherwise looks like
+    # an extra 1441st candle. Only discard it when the first field explicitly
+    # identifies the known open-time header; never drop arbitrary bad rows.
+    first_value = str(raw.iloc[0]["open_time"]).strip().lower()
+    if first_value == "open_time":
+        raw = raw.iloc[1:].reset_index(drop=True)
+    else:
+        try:
+            pd.to_numeric(raw.iloc[0]["open_time"], errors="raise")
+        except (TypeError, ValueError) as exc:
+            raise ValueError(
+                f"{archive_name}: unrecognized first CSV row; expected numeric "
+                "open_time or an 'open_time' header"
+            ) from exc
+    return raw
+
+
 def load_binance_1m(data_dir: Path, symbol: str, start: pd.Timestamp, end: pd.Timestamp) -> pd.DataFrame:
     """Load exact [start,end) UTC minutes after SHA-256, ZIP CRC and schema checks."""
     start = pd.Timestamp(start)
@@ -65,9 +91,12 @@ def load_binance_1m(data_dir: Path, symbol: str, start: pd.Timestamp, end: pd.Ti
             csv_members = [name for name in zf.namelist() if name.lower().endswith(".csv")]
             if len(csv_members) != 1:
                 raise ValueError(f"expected exactly one CSV inside {archive.name}")
-            raw = pd.read_csv(io.BytesIO(zf.read(csv_members[0])), header=None, names=BINANCE_COLUMNS)
+            raw = _read_kline_csv(zf.read(csv_members[0]), archive.name)
         if raw.empty or len(raw) != 1440:
-            raise ValueError(f"{archive.name}: expected 1440 one-minute rows, got {len(raw)}")
+            raise ValueError(
+                f"{archive.name}: expected 1440 one-minute data rows after optional "
+                f"header removal, got {len(raw)}"
+            )
         raw["open_time"] = pd.to_numeric(raw["open_time"], errors="raise")
         timestamps = pd.DatetimeIndex(pd.to_datetime(raw["open_time"], unit="ms", utc=True), name="timestamp")
         expected = pd.date_range(pd.Timestamp(day, tz="UTC"), periods=1440, freq="min")
