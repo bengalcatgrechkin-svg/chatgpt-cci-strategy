@@ -11,6 +11,7 @@ python -m cci_divergence.research.event_study --symbol ETHUSDT --interval 15m --
 
 The command downloads closed Bybit linear candles and writes:
 - `candles.csv` — source OHLCV candles;
+- `indicators.csv` — full CCI(14/20/30/40), ATR(14) and relative-volume(20) time series;
 - `events.csv` — one row per confirmed event, CCI period and pivot-count cohort;
 - `cohort_summary.json` — descriptive distributions;
 - `run_manifest.json` — input range and data-integrity metadata;
