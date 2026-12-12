@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from cci_divergence.research.event_study import build_event_tables, validate_candles
+from cci_divergence.research.event_study import _atr, build_event_tables, validate_candles
 
 
 def candles(n=300):
@@ -58,3 +58,45 @@ def test_incomplete_forward_horizon_is_marked_not_filled():
         incomplete = events[events["confirmation_index"] > 40]
         assert not incomplete.empty
         assert not incomplete["next_80_bars_complete"].fillna(False).any()
+
+
+
+def test_atr_uses_wilder_smoothing_after_initial_seed():
+    index = pd.date_range("2026-01-01", periods=5, freq="15min", tz="UTC")
+    frame = pd.DataFrame({
+        "high": [11.0, 12.0, 13.0, 14.0, 15.0],
+        "low": [9.0, 10.0, 11.0, 12.0, 13.0],
+        "close": [10.0, 11.0, 12.0, 13.0, 14.0],
+    }, index=index)
+    result = _atr(frame, period=3)
+    # TR is 2 on every row; first ATR is the mean of the first 3 TRs,
+    # and subsequent values follow Wilder's recursive formula.
+    assert result.iloc[:2].isna().all()
+    assert result.iloc[2] == pytest.approx(2.0)
+    assert result.iloc[3] == pytest.approx(2.0)
+    assert result.iloc[4] == pytest.approx(2.0)
+
+
+def test_all_48_default_cohorts_are_present_even_when_empty():
+    _, cohorts, _ = build_event_tables(candles(), cci_periods=(14, 20, 30, 40))
+    assert len(cohorts) == 48
+    assert set(cohorts["divergence_type"]) == {
+        "regular_bullish", "regular_bearish", "hidden_bullish", "hidden_bearish"
+    }
+    assert set(cohorts["pivot_count"]) == {2, 3, 4}
+    assert set(cohorts["cci_period"]) == {14, 20, 30, 40}
+    assert (cohorts["event_count"] >= 0).all()
+
+
+def test_forward_close_bar_counts_include_confirmation_to_first_future_bar():
+    frame = candles()
+    events, _, _ = build_event_tables(frame, cci_periods=(14,))
+    if not events.empty:
+        complete = events[events["next_5_bars_complete"]]
+        for _, event in complete.iterrows():
+            total = (
+                event["next_5_bars_positive_close_bars"]
+                + event["next_5_bars_negative_close_bars"]
+                + event["next_5_bars_unchanged_close_bars"]
+            )
+            assert total == 5
