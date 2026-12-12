@@ -16,3 +16,9 @@ build/
 .idea/
 .vscode/
 .DS_Store
+
+# Downloaded market data and generated experiment outputs
+/data/market/
+/results/monthly/
+/results/annual/
+/results/comparisons/
