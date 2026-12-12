@@ -45,7 +45,8 @@ def load_binance_1m(data_dir: Path, symbol: str, start: pd.Timestamp, end: pd.Ti
 
     chunks = []
     day = start.date()
-    while pd.Timestamp(day, tz="UTC") < end:
+    last_archive_day = (end - pd.Timedelta(minutes=1)).date()
+    while day <= last_archive_day:
         archive, checksum_file = _daily_paths(data_dir, symbol, day)
         if not archive.is_file() or not checksum_file.is_file():
             raise FileNotFoundError(f"missing ZIP or CHECKSUM for {day}: {archive.name}")
@@ -68,7 +69,7 @@ def load_binance_1m(data_dir: Path, symbol: str, start: pd.Timestamp, end: pd.Ti
         if raw.empty or len(raw) != 1440:
             raise ValueError(f"{archive.name}: expected 1440 one-minute rows, got {len(raw)}")
         raw["open_time"] = pd.to_numeric(raw["open_time"], errors="raise")
-        timestamps = pd.to_datetime(raw["open_time"], unit="ms", utc=True)
+        timestamps = pd.DatetimeIndex(pd.to_datetime(raw["open_time"], unit="ms", utc=True), name="timestamp")
         expected = pd.date_range(pd.Timestamp(day, tz="UTC"), periods=1440, freq="min")
         if not timestamps.equals(expected):
             raise ValueError(f"{archive.name}: timestamps are missing, duplicated, or out of order")
