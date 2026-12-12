@@ -10,6 +10,7 @@ import zipfile
 from datetime import date, timedelta
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from cci_divergence.research.run_from_csv import write_csv_study
@@ -33,9 +34,9 @@ def load_binance_1m(data_dir: Path, symbol: str, start: pd.Timestamp, end: pd.Ti
     if start.tzinfo is None or end.tzinfo is None:
         raise ValueError("start/end must include UTC timezone information")
     start, end = start.tz_convert("UTC"), end.tz_convert("UTC")
-    if start != start.floor("D") + pd.Timedelta(hours=start.hour, minutes=start.minute):
+    if start != start.floor("min"):
         raise ValueError("start must be minute-aligned")
-    if end <= start or start.second or start.microsecond or end.second or end.microsecond:
+    if end <= start or end != end.floor("min"):
         raise ValueError("invalid time window: require minute-aligned end > start")
     if start != start.normalize() + pd.Timedelta(hours=9) or end != end.normalize() + pd.Timedelta(hours=9):
         raise ValueError("this dataset window must start and end at 09:00 UTC")
@@ -90,7 +91,7 @@ def load_binance_1m(data_dir: Path, symbol: str, start: pd.Timestamp, end: pd.Ti
             f"minute timeline mismatch: expected {len(expected_index)} rows, got {len(frame)}"
         )
     numeric = frame[["open", "high", "low", "close", "volume", "turnover"]]
-    if not numeric.notna().all().all() or not numeric.map(lambda col: col.map(lambda x: pd.notna(x) and abs(x) != float("inf"))).all().all():
+    if not numeric.notna().all().all() or not np.isfinite(numeric.to_numpy()).all():
         raise ValueError("non-finite or missing OHLCV values")
     if (frame["high"] < frame[["open", "close", "low"]].max(axis=1)).any():
         raise ValueError("invalid high values in source candles")
