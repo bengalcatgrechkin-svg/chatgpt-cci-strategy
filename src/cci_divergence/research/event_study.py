@@ -61,7 +61,16 @@ def _atr(frame: pd.DataFrame, period: int = 14) -> pd.Series:
         ],
         axis=1,
     ).max(axis=1)
-    return true_range.rolling(period, min_periods=period).mean()
+    # Wilder ATR: seed with the arithmetic mean of the first period TR values,
+    # then apply the recursive Wilder smoothing formula.
+    result = pd.Series(np.nan, index=frame.index, dtype="float64")
+    if len(true_range) >= period:
+        result.iloc[period - 1] = float(true_range.iloc[:period].mean())
+        for i in range(period, len(true_range)):
+            result.iloc[i] = (
+                result.iloc[i - 1] * (period - 1) + float(true_range.iloc[i])
+            ) / period
+    return result
 
 
 def build_indicator_frame(candles: pd.DataFrame, cci_periods: Iterable[int] = CCI_PERIODS) -> pd.DataFrame:
@@ -189,33 +198,68 @@ def build_event_tables(
                     (float(path["high"].max()) - float(path["low"].min()))
                     / confirm_close * 100.0 if confirm_close else None
                 )
-                row[f"{prefix}_positive_close_bars"] = int((path["close"].diff().dropna() > 0).sum())
-                row[f"{prefix}_negative_close_bars"] = int((path["close"].diff().dropna() < 0).sum())
+                # Count the first move from confirmation close to the first
+                # subsequent close as well as all later close-to-close moves.
+                close_path = pd.concat(
+                    [pd.Series([confirm_close]), path["close"].reset_index(drop=True)],
+                    ignore_index=True,
+                )
+                close_changes = close_path.diff().dropna()
+                row[f"{prefix}_positive_close_bars"] = int((close_changes > 0).sum())
+                row[f"{prefix}_negative_close_bars"] = int((close_changes < 0).sum())
+                row[f"{prefix}_unchanged_close_bars"] = int((close_changes == 0).sum())
             rows.append(row)
 
     events_frame = pd.DataFrame(rows)
     summaries: list[dict] = []
-    if not events_frame.empty:
-        group_cols = ["symbol", "interval", "cci_period", "divergence_type", "pivot_count"]
-        for keys, group in events_frame.groupby(group_cols, dropna=False):
-            summary = dict(zip(group_cols, keys))
-            summary["event_count"] = int(len(group))
-            for metric in (
-                "formation_bars",
-                "first_to_last_price_change_pct",
-                "first_to_last_cci_change",
-                "atr14_at_confirmation",
-                "relative_volume_at_confirmation",
-            ):
-                summary[metric] = _describe(group[metric].dropna())
-            for horizon in HORIZONS:
-                prefix = f"next_{horizon}_bars"
-                complete = group[group.get(f"{prefix}_complete", False) == True] if f"{prefix}_complete" in group else group.iloc[0:0]
-                summary[f"{prefix}_complete_n"] = int(len(complete))
-                for metric in ("close_change_pct", "max_high_change_pct", "min_low_change_pct", "realized_range_pct"):
-                    key = f"{prefix}_{metric}"
-                    summary[key] = _describe(complete[key].dropna()) if key in complete else {"n": 0}
-            summaries.append(summary)
+    group_cols = ["symbol", "interval", "cci_period", "divergence_type", "pivot_count"]
+    periods = tuple(int(p) for p in cci_periods)
+    # Emit the complete 4 x 4 x 3 cohort grid, including combinations with
+    # zero observations, so missing cohorts are visible rather than omitted.
+    for period in periods:
+        for divergence_type in DIVERGENCE_TYPES:
+            for pivot_count in (2, 3, 4):
+                if events_frame.empty:
+                    group = events_frame
+                else:
+                    group = events_frame[
+                        (events_frame["cci_period"] == period)
+                        & (events_frame["divergence_type"] == divergence_type)
+                        & (events_frame["pivot_count"] == pivot_count)
+                    ]
+                summary = {
+                    "symbol": symbol,
+                    "interval": interval,
+                    "cci_period": period,
+                    "divergence_type": divergence_type,
+                    "pivot_count": pivot_count,
+                    "event_count": int(len(group)),
+                }
+                for metric in (
+                    "formation_bars",
+                    "first_to_last_price_change_pct",
+                    "first_to_last_cci_change",
+                    "atr14_at_confirmation",
+                    "relative_volume_at_confirmation",
+                    "mean_atr_at_pivots",
+                ):
+                    summary[metric] = _describe(group[metric].dropna()) if metric in group else {"n": 0}
+                for horizon in HORIZONS:
+                    prefix = f"next_{horizon}_bars"
+                    complete = (
+                        group[group[f"{prefix}_complete"] == True]
+                        if f"{prefix}_complete" in group else group.iloc[0:0]
+                    )
+                    summary[f"{prefix}_complete_n"] = int(len(complete))
+                    for metric in (
+                        "close_change_pct", "max_high_change_pct",
+                        "min_low_change_pct", "realized_range_pct",
+                        "positive_close_bars", "negative_close_bars",
+                        "unchanged_close_bars",
+                    ):
+                        key = f"{prefix}_{metric}"
+                        summary[key] = _describe(complete[key].dropna()) if key in complete else {"n": 0}
+                summaries.append(summary)
     return events_frame, pd.DataFrame(summaries), integrity
 
 
@@ -239,6 +283,22 @@ def run_study(
     events, cohorts, integrity = build_event_tables(candles, symbol=symbol, interval=interval)
     events.to_csv(output_dir / "events.csv", index=False)
     cohorts.to_json(output_dir / "cohort_summary.json", orient="records", indent=2)
+    type_summaries: list[dict] = []
+    for divergence_type in DIVERGENCE_TYPES:
+        group = events[events["divergence_type"] == divergence_type] if not events.empty else events
+        item = {"symbol": symbol, "interval": interval, "divergence_type": divergence_type,
+                "event_count": int(len(group))}
+        for horizon in HORIZONS:
+            prefix = f"next_{horizon}_bars"
+            complete = group[group[f"{prefix}_complete"] == True] if f"{prefix}_complete" in group else group.iloc[0:0]
+            item[f"{prefix}_complete_n"] = int(len(complete))
+            for metric in ("close_change_pct", "max_high_change_pct", "min_low_change_pct", "realized_range_pct"):
+                key = f"{prefix}_{metric}"
+                item[key] = _describe(complete[key].dropna()) if key in complete else {"n": 0}
+        type_summaries.append(item)
+    (output_dir / "type_summary.json").write_text(
+        json.dumps(type_summaries, indent=2), encoding="utf-8"
+    )
     manifest = {
         "symbol": symbol,
         "interval": interval,
@@ -251,6 +311,8 @@ def run_study(
         "integrity": integrity,
         "event_count": int(len(events)),
         "cohort_count": int(len(cohorts)),
+        "type_summary_count": int(len(type_summaries)),
+        "atr_method": "Wilder smoothing, seeded by the first-period mean true range",
         "interpretation": "Descriptive historical event study; not a trade simulation or profitability test.",
     }
     (output_dir / "run_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
@@ -261,13 +323,38 @@ def run_study(
         f"- UTC range: {integrity['start_utc']} — {integrity['end_utc']}",
         f"- Timestamp gaps: {integrity['gap_count']}",
         f"- Confirmed events: {len(events)}",
-        f"- Cohorts: {len(cohorts)}",
+        f"- Cohorts: {len(cohorts)} (all CCI-period × divergence-type × pivot-count combinations)",
         "",
-        "This report describes historical price paths after confirmed divergence events. "
-        "It does not simulate orders, fees, funding, stops, targets, position management, "
-        "or profitability.",
+        "## Event counts and descriptive post-confirmation movement",
         "",
-        "See events.csv for event-level observations and cohort_summary.json for distributions.",
+        "| Divergence type | Events | 5-bar median close change (%) | 20-bar median close change (%) | 80-bar median close change (%) |",
+        "|---|---:|---:|---:|---:|",
+        *[
+            "| {kind} | {count} | {h5} | {h20} | {h80} |".format(
+                kind=item["divergence_type"],
+                count=item["event_count"],
+                h5=(f"{item['next_5_bars_close_change_pct'].get('median', float('nan')):.4f}"
+                    if item["next_5_bars_close_change_pct"].get("n", 0) else "n/a"),
+                h20=(f"{item['next_20_bars_close_change_pct'].get('median', float('nan')):.4f}"
+                     if item["next_20_bars_close_change_pct"].get("n", 0) else "n/a"),
+                h80=(f"{item['next_80_bars_close_change_pct'].get('median', float('nan')):.4f}"
+                     if item["next_80_bars_close_change_pct"].get("n", 0) else "n/a"),
+            )
+            for item in type_summaries
+        ],
+        "",
+        "These rows are descriptive summaries, not a ranking of signals or a measure of trading success. "
+        "Event counts may overlap across CCI periods and pivot counts; observations are not independent.",
+        "",
+        "## Files",
+        "",
+        "- events.csv: event-level observations, including forward close changes and positive/negative/unchanged close-bar counts.",
+        "- cohort_summary.json: all 48 cohorts, including empty cohorts, with distributions by CCI period and pivot count.",
+        "- type_summary.json: aggregate descriptive distributions for each of the four divergence types.",
+        "- indicators.csv and candles.csv: source time series used by the study.",
+        "- run_manifest.json: parameters and integrity metadata.",
+        "",
+        "This is a historical descriptive event study. It does not simulate orders, fees, funding, stops, targets, position management, or profitability.",
     ]
     (output_dir / "report.md").write_text("\n".join(report) + "\n", encoding="utf-8")
     return manifest
