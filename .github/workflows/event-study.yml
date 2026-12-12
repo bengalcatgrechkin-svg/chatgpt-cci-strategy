@@ -1,0 +1,60 @@
+name: CCI divergence event study
+
+on:
+  workflow_dispatch:
+    inputs:
+      symbol:
+        description: Bybit linear symbol
+        required: true
+        default: ETHUSDT
+        type: string
+      interval:
+        description: Candle interval
+        required: true
+        default: 15m
+        type: choice
+        options:
+          - 15m
+          - 1h
+      days:
+        description: Historical window
+        required: true
+        default: "30"
+        type: choice
+        options:
+          - "30"
+          - "365"
+
+permissions:
+  contents: read
+
+jobs:
+  event-study:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install project
+        run: python -m pip install -e .
+      - name: Download candles and build descriptive event study
+        env:
+          SYMBOL: ${{ inputs.symbol }}
+          INTERVAL: ${{ inputs.interval }}
+          DAYS: ${{ inputs.days }}
+        run: |
+          OUTPUT="results/event_study/${SYMBOL}/${INTERVAL}/${DAYS}d"
+          python -m cci_divergence.research.event_study \
+            --symbol "${SYMBOL}" \
+            --interval "${INTERVAL}" \
+            --days "${DAYS}" \
+            --output "${OUTPUT}"
+      - name: Upload research outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: cci-event-study-${{ inputs.symbol }}-${{ inputs.interval }}-${{ inputs.days }}d
+          path: results/event_study/
+          if-no-files-found: error
+          retention-days: 30
