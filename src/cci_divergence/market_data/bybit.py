@@ -53,27 +53,30 @@ class BybitMarketData:
         exchange_interval, step_ms = INTERVALS[interval]
         now_ms = int(time.time() * 1000)
         closed_end = min(end_ms, (now_ms // step_ms) * step_ms)
-        cursor = start_ms
+        page_end = closed_end - 1
         rows: list[list[str]] = []
 
-        while cursor < closed_end:
+        # Bybit returns kline pages newest-first. Move the end boundary
+        # backwards after each full page so older candles are not skipped.
+        while page_end >= start_ms:
             page = self._request_page({
                 "category": "linear",
                 "symbol": symbol.upper(),
                 "interval": exchange_interval,
-                "start": cursor,
-                "end": closed_end - 1,
+                "start": start_ms,
+                "end": page_end,
                 "limit": 1000,
             })
             if not page:
                 break
             rows.extend(page)
-            next_cursor = max(int(row[0]) for row in page) + step_ms
-            if next_cursor <= cursor:
+            oldest_on_page = min(int(row[0]) for row in page)
+            next_page_end = oldest_on_page - 1
+            if next_page_end >= page_end:
                 raise BybitMarketDataError("pagination did not advance")
-            cursor = next_cursor
-            if len(page) < 1000:
+            if oldest_on_page <= start_ms or len(page) < 1000:
                 break
+            page_end = next_page_end
             time.sleep(self.request_pause)
 
         columns = ["timestamp_ms", "open", "high", "low", "close", "volume", "turnover"]
