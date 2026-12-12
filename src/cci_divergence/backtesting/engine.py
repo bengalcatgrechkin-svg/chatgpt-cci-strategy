@@ -79,6 +79,7 @@ def run_backtest(
     funding: dict[int, tuple[float, float | None]],
     constraint: bool,
     mark_bars: list[Bar] | None = None,
+    keep_equity: bool = True,
 ) -> dict:
     """Run one config. Close-map keys are known-at indices; funding is (rate, mark|None).
 
@@ -206,7 +207,8 @@ def run_backtest(
             if j < n - 1:
                 mark_pnl = max(-s.margin, qty * sign * (mark_bar.close - fill) + funding_pnl)
                 marked = balance - fee_in + mark_pnl
-                equity.append((j, marked))
+                if keep_equity:
+                    equity.append((j, marked))
                 peak = max(peak, marked)
                 dd, dd_abs = max(dd, (peak - marked) / peak), max(dd_abs, peak - marked)
         passive_exit = reason == "target"
@@ -223,7 +225,8 @@ def run_backtest(
         peak = max(peak, balance)
         dd, dd_abs = max(dd, (peak - balance) / peak), max(dd_abs, peak - balance)
         busy_until = j + 1  # no re-entry in a minute with uncertain event ordering
-        equity.append((j, balance))
+        if keep_equity:
+            equity.append((j, balance))
         trades.append(
             {
                 "holding_minutes": j - i,
