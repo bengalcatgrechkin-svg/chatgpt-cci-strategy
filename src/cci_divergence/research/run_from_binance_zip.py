@@ -51,7 +51,7 @@ def load_binance_1m(data_dir: Path, symbol: str, start: pd.Timestamp, end: pd.Ti
         if not archive.is_file() or not checksum_file.is_file():
             raise FileNotFoundError(f"missing ZIP or CHECKSUM for {day}: {archive.name}")
         checksum_text = checksum_file.read_text(encoding="utf-8").strip()
-        match = re.fullmatch(r"([0-9a-fA-F]{64})\\s+(.+)", checksum_text)
+        match = re.fullmatch(r"([0-9a-fA-F]{64})\s+(.+)", checksum_text)
         if not match or match.group(2).strip() != archive.name:
             raise ValueError(f"invalid CHECKSUM file for {day}")
         digest = hashlib.sha256(archive.read_bytes()).hexdigest()
