@@ -1,0 +1,244 @@
+EVENT STUDY SPECIFICATION — CCI DIVERGENCES
+Version: 1.0
+Status: research specification
+Language: Russian-facing project notes
+
+1. PURPOSE AND SCOPE
+
+This document defines a reproducible historical event study for price/CCI divergences.
+The study describes how price behaves after a confirmed divergence. It is not a trade
+simulator and must not be interpreted as a profitability test.
+
+The study must not calculate trade entries, exits, stop-losses, take-profits, position
+sizes, leverage, simulated PnL, win rate, expectancy, or strategy profitability. It must
+not select trading rules or recommend live/demo trades.
+
+2. VARIANT COUNT — IMPORTANT DISTINCTION
+
+The repository's current strategy matrix contains:
+4 classical divergence families x 3 pivot counts x 8 catalogue entry labels = 96
+registered combinations.
+
+The eight entry labels are only catalogue metadata; they are not executable rules.
+Therefore an event study cannot honestly claim to have tested 96 trading strategies.
+
+The event-study cohorts are:
+4 divergence families x 3 pivot counts (2, 3, 4) = 12 descriptive cohorts.
+
+If more dimensions are later added (CCI period, pivot left/right widths, timeframe,
+volatility regime), they must be recorded as separate research dimensions and the
+total cohort count must be calculated explicitly. Do not silently call these strategies.
+
+3. DIVERGENCE FAMILIES
+
+Regular Bullish:
+- price lows descend;
+- CCI values at corresponding lows ascend.
+
+Regular Bearish:
+- price highs ascend;
+- CCI values at corresponding highs descend.
+
+Hidden Bullish:
+- price lows ascend;
+- CCI values at corresponding lows descend.
+
+Hidden Bearish:
+- price highs descend;
+- CCI values at corresponding highs ascend.
+
+For 3- and 4-pivot structures, validate every adjacent transition. Preserve the full
+pivot sequence. Do not infer a 3/4-point pattern from only its first and last points.
+
+4. EVENT TIMING AND ANTI-LOOK-AHEAD
+
+Every pivot record must contain:
+- pivot candle index and UTC timestamp;
+- pivot price and CCI value;
+- pivot type (high/low);
+- left/right confirmation widths;
+- confirmation candle index and UTC timestamp;
+- confirmation delay in candles.
+
+A pivot becomes available only after all required right-side candles have closed.
+The event confirmation time is the latest confirmation time among the pivots used.
+Never timestamp an event at its historical pivot candle if it was not yet knowable.
+
+Exclude the still-forming exchange candle. No indicator, filter, event label or statistic
+may use data later than its stated observation timestamp.
+
+5. PER-PIVOT METRICS
+
+Store, where applicable:
+- pivot_index, pivot_timestamp, confirmation_index, confirmation_timestamp;
+- pivot_price, pivot_cci;
+- pivot_kind;
+- price_delta_to_previous_pivot (absolute and percent);
+- cci_delta_to_previous_pivot;
+- bars_between_pivots;
+- confirmation_delay_bars;
+- local_prominence (document exact calculation);
+- ATR at pivot and ATR-normalized local prominence;
+- relative volume (volume divided by a documented rolling baseline);
+- candle range and body size;
+- data-quality flags.
+
+Do not impute missing CCI/ATR/volume values silently. Record missingness.
+
+6. PER-EVENT METRICS
+
+Store:
+- event_id, divergence_type, pivot_count, symbol, timeframe;
+- first_pivot_time, last_pivot_time, confirmation_time;
+- formation_duration_bars and elapsed_minutes;
+- full ordered pivot list;
+- total price displacement and total CCI displacement;
+- per-transition price and CCI changes;
+- formation range in percent and ATR units;
+- ATR and relative volume at confirmation;
+- event overlap / duplicate-cluster identifier;
+- observation-window completeness flag.
+
+7. POST-CONFIRMATION DESCRIPTIVE OBSERVATIONS
+
+For each event, calculate price-path descriptors over fixed horizons of 5, 10, 20,
+40 and 80 closed candles after confirmation (where enough data exists):
+- maximum upward excursion from confirmation close (percent and ATR units);
+- maximum downward excursion from confirmation close (percent and ATR units);
+- close-to-close change at horizon end (percent);
+- maximum high and minimum low observed;
+- candle index/time of each observed extreme;
+- bars to each observed extreme;
+- realized range and realized volatility;
+- count of candles with positive/negative close-to-close change;
+- CCI change and CCI range during the observation window;
+- relative volume summary;
+- data completeness and ambiguity flags.
+
+These are descriptive path statistics only. They are not targets, stops, entries, exits,
+trade outcomes or labels of a profitable/losing trade.
+
+If OHLC data cannot establish the intrabar ordering of two events, mark the sequence
+ambiguous. Never invent an order from OHLC alone.
+
+8. AGGREGATE REPORTS
+
+Produce separate reports for each of the 12 cohorts and for the complete dataset.
+
+For each numeric metric report:
+- sample count;
+- mean and median;
+- standard deviation;
+- 10th, 25th, 75th and 90th percentiles;
+- minimum and maximum;
+- missing-value count;
+- confidence interval where statistically appropriate.
+
+Also report:
+- event counts by symbol, timeframe, month and volatility regime;
+- number of overlapping/clustered events;
+- number of incomplete observation windows;
+- distribution of formation duration and confirmation delay;
+- distribution of subsequent upward/downward excursions, without converting them
+  into trade success/failure.
+
+Do not merge the four divergence types or different pivot counts into one headline
+number without also showing their separate results.
+
+9. RESEARCH QUALITY SCORE (0–100)
+
+A 0–100 score may be assigned only to the reliability/completeness of the evidence
+for a cohort. It must never be named profitability score, strategy score, win score,
+signal-success score or expected-return score.
+
+Proposed components:
+- Data integrity: 0–20 (timestamps, OHLCV validation, duplicates, gaps, candle closure);
+- Sample adequacy: 0–20 (number of independent events, not raw overlapping detections);
+- Temporal coverage: 0–15 (coverage across months and subperiods);
+- Subperiod stability: 0–15 (consistency of descriptive distributions across time splits);
+- Uncertainty: 0–15 (bootstrap interval width / precision for reported descriptive metrics);
+- Reproducibility: 0–10 (parameters, data source, code version and run manifest saved);
+- Observation completeness: 0–5 (fraction of events with complete requested horizons).
+
+Total = sum of components, capped at 100. Publish each component beside the total.
+If sample count is too small, show "insufficient evidence" even if a numeric score exists.
+Do not use the score to rank trading opportunities.
+
+10. COMPARISON AND INTERPRETATION
+
+The report may identify cohorts with:
+- larger or smaller median observed price excursions;
+- wider or narrower distributions;
+- longer or shorter formation/confirmation times;
+- higher or lower data completeness;
+- more or less stable descriptive statistics across subperiods.
+
+Use neutral wording such as "largest median observed upward excursion in this sample"
+or "least stable distribution". Do not call a cohort best/worst strategy, profitable,
+successful or tradeable. Observed movement after an event does not establish that a
+trade could have captured it.
+
+11. DATA PLAN
+
+Initial debugging sample:
+- ETHUSDT linear perpetual;
+- 15-minute candles;
+- latest complete one-month interval.
+
+After data normalization and event logic pass tests:
+- extend ETHUSDT to one year;
+- then add other symbols as separate datasets;
+- preserve symbol/timeframe/date-range separation.
+
+Use public market data only. Save raw OHLCV separately from derived indicators and
+event outputs. Record source, retrieval timestamp, symbol, timeframe, UTC boundaries,
+row count, and file checksum. Paginate historical requests; do not assume one API
+request covers a month or year. Respect exchange rate limits.
+
+12. INDICATORS
+
+Calculate indicators from normalized closed candles, with documented parameters:
+- CCI periods 14, 20, 30 and 40 (keep each result separate);
+- ATR (document period and smoothing convention);
+- relative volume (document rolling window);
+- optional EMA descriptors (document periods).
+
+Indicator values are descriptive features. Do not convert them into executable trade
+filters or entry/exit conditions in this event-study stage.
+
+13. OUTPUT FILES
+
+Suggested output layout:
+data/raw/bybit/ETHUSDT/15m/
+data/processed/ETHUSDT/15m/
+results/event_study/ETHUSDT/15m/1m/
+results/event_study/ETHUSDT/15m/1y/
+
+Per run, save:
+- events.csv (one row per confirmed event);
+- pivots.csv (one row per pivot);
+- event_metrics.csv (one row per event and horizon);
+- cohort_summary.csv (one row per cohort and horizon);
+- quality_scores.csv (component breakdown, not a trading rank);
+- run_manifest.json (parameters, code commit, data range, counts, UTC run time);
+- report.md (methodology, limitations, tables and interpretation).
+
+14. VALIDATION CHECKLIST
+
+- synthetic fixtures for all four divergence families;
+- 2-, 3- and 4-pivot cases;
+- no-look-ahead tests for pivot confirmation and event timestamp;
+- open-candle exclusion;
+- missing/duplicate/out-of-order candle tests;
+- CCI and ATR warm-up handling;
+- correct horizon boundaries;
+- incomplete horizon handling near dataset end;
+- overlapping event handling;
+- deterministic output for identical input and parameters.
+
+15. LIMITATIONS
+
+An event study is not a trade backtest. It does not model fills, fees, funding,
+slippage, stop/target ordering, position sizing or trade management. Its statistics
+describe what happened to price after a detected event; they do not prove that the
+movement was capturable or repeatable in future data.
