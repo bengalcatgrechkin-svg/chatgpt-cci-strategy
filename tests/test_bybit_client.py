@@ -52,3 +52,29 @@ def test_api_error_is_reported(monkeypatch):
     monkeypatch.setattr(client, "_request_page", fail)
     with pytest.raises(RuntimeError, match="synthetic API error"):
         client.fetch_ohlcv("ETHUSDT", "1h", 1, 3_600_001)
+
+
+def test_full_history_is_paginated_backwards(monkeypatch):
+    client = BybitMarketData()
+    step = 900_000
+    first_page = [
+        [str(i * step), "1", "2", "0.5", "1.5", "5", "7.5"]
+        for i in range(1999, 999, -1)
+    ]
+    second_page = [
+        [str(i * step), "1", "2", "0.5", "1.5", "5", "7.5"]
+        for i in range(999, -1, -1)
+    ]
+    requested_ends = []
+
+    def fake_page(params):
+        requested_ends.append(params["end"])
+        return first_page if len(requested_ends) == 1 else second_page
+
+    monkeypatch.setattr(client, "_request_page", fake_page)
+    frame = client.fetch_ohlcv("ETHUSDT", "15m", 0, 2000 * step)
+
+    assert len(requested_ends) == 2
+    assert requested_ends[1] < requested_ends[0]
+    assert len(frame) == 2000
+    assert frame.index.is_monotonic_increasing
