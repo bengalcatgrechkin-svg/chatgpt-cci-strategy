@@ -73,13 +73,16 @@ def load_binance_1m(data_dir: Path, symbol: str, start: pd.Timestamp, end: pd.Ti
         expected = pd.date_range(pd.Timestamp(day, tz="UTC"), periods=1440, freq="min")
         if not timestamps.equals(expected):
             raise ValueError(f"{archive.name}: timestamps are missing, duplicated, or out of order")
+        # Convert to NumPy arrays before assigning the DatetimeIndex.
+        # Otherwise pandas aligns the Series' RangeIndex against timestamps,
+        # producing all-NaN columns.
         chunk = pd.DataFrame({
-            "open": pd.to_numeric(raw["open"], errors="raise"),
-            "high": pd.to_numeric(raw["high"], errors="raise"),
-            "low": pd.to_numeric(raw["low"], errors="raise"),
-            "close": pd.to_numeric(raw["close"], errors="raise"),
-            "volume": pd.to_numeric(raw["volume"], errors="raise"),
-            "turnover": pd.to_numeric(raw["quote_asset_volume"], errors="raise"),
+            "open": pd.to_numeric(raw["open"], errors="raise").to_numpy(),
+            "high": pd.to_numeric(raw["high"], errors="raise").to_numpy(),
+            "low": pd.to_numeric(raw["low"], errors="raise").to_numpy(),
+            "close": pd.to_numeric(raw["close"], errors="raise").to_numpy(),
+            "volume": pd.to_numeric(raw["volume"], errors="raise").to_numpy(),
+            "turnover": pd.to_numeric(raw["quote_asset_volume"], errors="raise").to_numpy(),
         }, index=pd.DatetimeIndex(timestamps, name="timestamp"))
         chunks.append(chunk)
         day += timedelta(days=1)
