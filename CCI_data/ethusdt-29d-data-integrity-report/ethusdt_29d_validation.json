@@ -1,0 +1,321 @@
+{
+  "status": "passed",
+  "symbol": "ETHUSDT",
+  "interval": "1m",
+  "archive_days": 30,
+  "archives": [
+    {
+      "date": "2026-11-12",
+      "zip": "ETHUSDT-1m-2026-11-12.zip",
+      "checksum": "ETHUSDT-1m-2026-11-12.zip.CHECKSUM",
+      "sha256": "5b8f99439cae07f272493282ce79a3c6302c4e205c426b44b41677e8f5d42347",
+      "rows": 1440,
+      "zip_crc": "ok",
+      "timestamps": "continuous",
+      "ohlcv": "valid"
+    },
+    {
+      "date": "2026-11-13",
+      "zip": "ETHUSDT-1m-2026-11-13.zip",
+      "checksum": "ETHUSDT-1m-2026-11-13.zip.CHECKSUM",
+      "sha256": "ea179ef2561fc6c5d02c77d5780e7bd11f4b9ac7237a9bed49494639874bfb7e",
+      "rows": 1440,
+      "zip_crc": "ok",
+      "timestamps": "continuous",
+      "ohlcv": "valid"
+    },
+    {
+      "date": "2026-11-14",
+      "zip": "ETHUSDT-1m-2026-11-14.zip",
+      "checksum": "ETHUSDT-1m-2026-11-14.zip.CHECKSUM",
+      "sha256": "db8a53ed1f4b0527ad3217e71d04a34cb5af276de79e0409a1d41b67692d3d47",
+      "rows": 1440,
+      "zip_crc": "ok",
+      "timestamps": "continuous",
+      "ohlcv": "valid"
+    },
+    {
+      "date": "2026-11-15",
+      "zip": "ETHUSDT-1m-2026-11-15.zip",
+      "checksum": "ETHUSDT-1m-2026-11-15.zip.CHECKSUM",
+      "sha256": "c8c9504628b99454ed74daca7f488961adcedf6a7c3352ff78e633e85d539fa7",
+      "rows": 1440,
+      "zip_crc": "ok",
+      "timestamps": "continuous",
+      "ohlcv": "valid"
+    },
+    {
+      "date": "2026-11-16",
+      "zip": "ETHUSDT-1m-2026-11-16.zip",
+      "checksum": "ETHUSDT-1m-2026-11-16.zip.CHECKSUM",
+      "sha256": "b0389118c1bacd2d98a7ccca11ae850301c55896a4708b0ce11fc91d5e2446a9",
+      "rows": 1440,
+      "zip_crc": "ok",
+      "timestamps": "continuous",
+      "ohlcv": "valid"
+    },
+    {
+      "date": "2026-11-17",
+      "zip": "ETHUSDT-1m-2026-11-17.zip",
+      "checksum": "ETHUSDT-1m-2026-11-17.zip.CHECKSUM",
+      "sha256": "251f838540ad914516a1070a8ae7c17a6a1eabd38d30373adc803a024a41ddd1",
+      "rows": 1440,
+      "zip_crc": "ok",
+      "timestamps": "continuous",
+      "ohlcv": "valid"
+    },
+    {
+      "date": "2026-11-18",
+      "zip": "ETHUSDT-1m-2026-11-18.zip",
+      "checksum": "ETHUSDT-1m-2026-11-18.zip.CHECKSUM",
+      "sha256": "adeab6d28e6285708aced3b6a6545c0e8d7fbbbe1881dc71b416e9d265a3e414",
+      "rows": 1440,
+      "zip_crc": "ok",
+      "timestamps": "continuous",
+      "ohlcv": "valid"
+    },
+    {
+      "date": "2026-11-19",
+      "zip": "ETHUSDT-1m-2026-11-19.zip",
+      "checksum": "ETHUSDT-1m-2026-11-19.zip.CHECKSUM",
+      "sha256": "37a9fb812587de2797a9991a7c59b92a7ca0e062569c4858fc7c75dfb39a4e67",
+      "rows": 1440,
+      "zip_crc": "ok",
+      "timestamps": "continuous",
+      "ohlcv": "valid"
+    },
+    {
+      "date": "2026-11-20",
+      "zip": "ETHUSDT-1m-2026-11-20.zip",
+      "checksum": "ETHUSDT-1m-2026-11-20.zip.CHECKSUM",
+      "sha256": "ce114f6d320dd21fe6aab2c64978d75fdb0edcb0d76062124e0be29efb6248a7",
+      "rows": 1440,
+      "zip_crc": "ok",
+      "timestamps": "continuous",
+      "ohlcv": "valid"
+    },
+    {
+      "date": "2026-11-21",
+      "zip": "ETHUSDT-1m-2026-11-21.zip",
+      "checksum": "ETHUSDT-1m-2026-11-21.zip.CHECKSUM",
+      "sha256": "56927e6b2c2cc0f8a6dc8eca0183c6d3ba7d4bd4fed6293fa12c7e1af8e2ad32",
+      "rows": 1440,
+      "zip_crc": "ok",
+      "timestamps": "continuous",
+      "ohlcv": "valid"
+    },
+    {
+      "date": "2026-11-22",
+      "zip": "ETHUSDT-1m-2026-11-22.zip",
+      "checksum": "ETHUSDT-1m-2026-11-22.zip.CHECKSUM",
+      "sha256": "8f3707ee1d137d3902564b9081a65ce37102b2da7d6d491ca20f9e7ca4ad5a76",
+      "rows": 1440,
+      "zip_crc": "ok",
+      "timestamps": "continuous",
+      "ohlcv": "valid"
+    },
+    {
+      "date": "2026-11-23",
+      "zip": "ETHUSDT-1m-2026-11-23.zip",
+      "checksum": "ETHUSDT-1m-2026-11-23.zip.CHECKSUM",
+      "sha256": "4189dffd582145fc074b24d5cefcf53fc5362c401f8b2fddf8526415281c01cd",
+      "rows": 1440,
+      "zip_crc": "ok",
+      "timestamps": "continuous",
+      "ohlcv": "valid"
+    },
+    {
+      "date": "2026-11-24",
+      "zip": "ETHUSDT-1m-2026-11-24.zip",
+      "checksum": "ETHUSDT-1m-2026-11-24.zip.CHECKSUM",
+      "sha256": "0309a8edbf724916184519d9544da999d65beecd9d34349d289956749ad3178e",
+      "rows": 1440,
+      "zip_crc": "ok",
+      "timestamps": "continuous",
+      "ohlcv": "valid"
+    },
+    {
+      "date": "2026-11-25",
+      "zip": "ETHUSDT-1m-2026-11-25.zip",
+      "checksum": "ETHUSDT-1m-2026-11-25.zip.CHECKSUM",
+      "sha256": "13c50e8a506b33b66554b2561dabe9dc943e0e8c63419df2c0f321b1924f84ba",
+      "rows": 1440,
+      "zip_crc": "ok",
+      "timestamps": "continuous",
+      "ohlcv": "valid"
+    },
+    {
+      "date": "2026-11-26",
+      "zip": "ETHUSDT-1m-2026-11-26.zip",
+      "checksum": "ETHUSDT-1m-2026-11-26.zip.CHECKSUM",
+      "sha256": "a5c1ed992829e9bd086ad8e9a416a2f8f18cf4106b03df8b77aa44ed4e3f25ba",
+      "rows": 1440,
+      "zip_crc": "ok",
+      "timestamps": "continuous",
+      "ohlcv": "valid"
+    },
+    {
+      "date": "2026-11-27",
+      "zip": "ETHUSDT-1m-2026-11-27.zip",
+      "checksum": "ETHUSDT-1m-2026-11-27.zip.CHECKSUM",
+      "sha256": "f08d882e86e8696fbb34729596af05b8730195311883bf95d54432a806cc6f51",
+      "rows": 1440,
+      "zip_crc": "ok",
+      "timestamps": "continuous",
+      "ohlcv": "valid"
+    },
+    {
+      "date": "2026-11-28",
+      "zip": "ETHUSDT-1m-2026-11-28.zip",
+      "checksum": "ETHUSDT-1m-2026-11-28.zip.CHECKSUM",
+      "sha256": "53162f48b136a84b02406cb1842c99b4fa0c196053fca3881117394a43458b10",
+      "rows": 1440,
+      "zip_crc": "ok",
+      "timestamps": "continuous",
+      "ohlcv": "valid"
+    },
+    {
+      "date": "2026-11-29",
+      "zip": "ETHUSDT-1m-2026-11-29.zip",
+      "checksum": "ETHUSDT-1m-2026-11-29.zip.CHECKSUM",
+      "sha256": "60cae43ba09f951eb4c9c0024f166b27c25a6ed96e8aeac9b6961feae53a3a98",
+      "rows": 1440,
+      "zip_crc": "ok",
+      "timestamps": "continuous",
+      "ohlcv": "valid"
+    },
+    {
+      "date": "2026-11-30",
+      "zip": "ETHUSDT-1m-2026-11-30.zip",
+      "checksum": "ETHUSDT-1m-2026-11-30.zip.CHECKSUM",
+      "sha256": "9864786273eeec5b4367f95c2d497a3a0e02e56f820b7f13720b934215146f3d",
+      "rows": 1440,
+      "zip_crc": "ok",
+      "timestamps": "continuous",
+      "ohlcv": "valid"
+    },
+    {
+      "date": "2026-12-01",
+      "zip": "ETHUSDT-1m-2026-12-01.zip",
+      "checksum": "ETHUSDT-1m-2026-12-01.zip.CHECKSUM",
+      "sha256": "20821642d4b67a6d077aeef3d01dc52d302973d5753ceb4556ed6ee45237e6b5",
+      "rows": 1440,
+      "zip_crc": "ok",
+      "timestamps": "continuous",
+      "ohlcv": "valid"
+    },
+    {
+      "date": "2026-12-02",
+      "zip": "ETHUSDT-1m-2026-12-02.zip",
+      "checksum": "ETHUSDT-1m-2026-12-02.zip.CHECKSUM",
+      "sha256": "e90b68abc2f58e8f2f832f8109e1c238bccd965d896aa2afb340cf67a383fcf1",
+      "rows": 1440,
+      "zip_crc": "ok",
+      "timestamps": "continuous",
+      "ohlcv": "valid"
+    },
+    {
+      "date": "2026-12-03",
+      "zip": "ETHUSDT-1m-2026-12-03.zip",
+      "checksum": "ETHUSDT-1m-2026-12-03.zip.CHECKSUM",
+      "sha256": "62f570e0c0c22399c5d581bbacdfabd179f756f2ff4a4e692d02ff99c2dc3154",
+      "rows": 1440,
+      "zip_crc": "ok",
+      "timestamps": "continuous",
+      "ohlcv": "valid"
+    },
+    {
+      "date": "2026-12-04",
+      "zip": "ETHUSDT-1m-2026-12-04.zip",
+      "checksum": "ETHUSDT-1m-2026-12-04.zip.CHECKSUM",
+      "sha256": "f231326f3886dd71ea775a53a17d478cf78bf4bbd1696ffb3d4736c9b6b31a06",
+      "rows": 1440,
+      "zip_crc": "ok",
+      "timestamps": "continuous",
+      "ohlcv": "valid"
+    },
+    {
+      "date": "2026-12-05",
+      "zip": "ETHUSDT-1m-2026-12-05.zip",
+      "checksum": "ETHUSDT-1m-2026-12-05.zip.CHECKSUM",
+      "sha256": "44ae56d02447b4fe4939f5cbf2a38272f23bf65b1e72554c309b637e09dd105f",
+      "rows": 1440,
+      "zip_crc": "ok",
+      "timestamps": "continuous",
+      "ohlcv": "valid"
+    },
+    {
+      "date": "2026-12-06",
+      "zip": "ETHUSDT-1m-2026-12-06.zip",
+      "checksum": "ETHUSDT-1m-2026-12-06.zip.CHECKSUM",
+      "sha256": "da14027e75c74b1b240683c424de61c02eb363861bbed4648c04fc6322125016",
+      "rows": 1440,
+      "zip_crc": "ok",
+      "timestamps": "continuous",
+      "ohlcv": "valid"
+    },
+    {
+      "date": "2026-12-07",
+      "zip": "ETHUSDT-1m-2026-12-07.zip",
+      "checksum": "ETHUSDT-1m-2026-12-07.zip.CHECKSUM",
+      "sha256": "edde975103760b62b9ad064513c440cab1f2086bac36ecc3633d63a0e02220ec",
+      "rows": 1440,
+      "zip_crc": "ok",
+      "timestamps": "continuous",
+      "ohlcv": "valid"
+    },
+    {
+      "date": "2026-12-08",
+      "zip": "ETHUSDT-1m-2026-12-08.zip",
+      "checksum": "ETHUSDT-1m-2026-12-08.zip.CHECKSUM",
+      "sha256": "4624984338a63b59934950fba513eaa1504c549a40d0ade513770116a5772a0e",
+      "rows": 1440,
+      "zip_crc": "ok",
+      "timestamps": "continuous",
+      "ohlcv": "valid"
+    },
+    {
+      "date": "2026-12-09",
+      "zip": "ETHUSDT-1m-2026-12-09.zip",
+      "checksum": "ETHUSDT-1m-2026-12-09.zip.CHECKSUM",
+      "sha256": "7af4fc45972c341b591c2d5a4ef8aa2c467c943e59188c01141c07ee836abb5e",
+      "rows": 1440,
+      "zip_crc": "ok",
+      "timestamps": "continuous",
+      "ohlcv": "valid"
+    },
+    {
+      "date": "2026-12-10",
+      "zip": "ETHUSDT-1m-2026-12-10.zip",
+      "checksum": "ETHUSDT-1m-2026-12-10.zip.CHECKSUM",
+      "sha256": "dd5bb59964c7eca94591b68c04ed5a020d73e0421143bb9db05877694f06e841",
+      "rows": 1440,
+      "zip_crc": "ok",
+      "timestamps": "continuous",
+      "ohlcv": "valid"
+    },
+    {
+      "date": "2026-12-11",
+      "zip": "ETHUSDT-1m-2026-12-11.zip",
+      "checksum": "ETHUSDT-1m-2026-12-11.zip.CHECKSUM",
+      "sha256": "964e7e72161ff0f214a8f95dfaf9e7a56cf3779a4566812535d837a53015f8d5",
+      "rows": 1440,
+      "zip_crc": "ok",
+      "timestamps": "continuous",
+      "ohlcv": "valid"
+    }
+  ],
+  "full_daily_archive_rows": 43200,
+  "window_start_utc": "2026-11-12T09:00:00Z",
+  "window_end_utc_exclusive": "2026-12-11T09:00:00Z",
+  "window_rows": 41760,
+  "checks": {
+    "sha256": "passed",
+    "zip_crc": "passed",
+    "daily_row_count_1440": "passed",
+    "minute_timestamp_continuity": "passed",
+    "no_duplicates_or_gaps": "passed",
+    "ohlcv_basic_consistency": "passed"
+  },
+  "note": "Integrity validation only; no indicators, signals, or trading analysis were computed."
+}
