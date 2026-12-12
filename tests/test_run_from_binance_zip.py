@@ -36,22 +36,26 @@ def test_aggregate_rejects_incomplete_groups():
 
 
 def test_load_binance_zip_checks_checksum_and_exact_utc_window(tmp_path):
-    day = pd.Timestamp("2026-11-12", tz="UTC")
-    times = pd.date_range(day, periods=1440, freq="min")
-    rows = []
-    for ts in times:
-        rows.append([
-            int(ts.timestamp() * 1000), "100", "101", "99", "100.5",
-            "2", int(ts.timestamp() * 1000) + 59999, "201", 10,
-            "1", "100.5", "0",
-        ])
-    csv_buffer = io.StringIO()
-    pd.DataFrame(rows).to_csv(csv_buffer, header=False, index=False)
-    archive = tmp_path / "ETHUSDT-1m-2026-11-12.zip"
-    with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        zf.writestr("ETHUSDT-1m-2026-11-12.csv", csv_buffer.getvalue())
-    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
-    (tmp_path / f"{archive.name}.CHECKSUM").write_text(f"{digest}  {archive.name}\n")
+    # A 09:00-to-09:00 UTC window crosses two calendar-day archives.
+    for date in ("2026-11-12", "2026-11-13"):
+        day = pd.Timestamp(date, tz="UTC")
+        times = pd.date_range(day, periods=1440, freq="min")
+        rows = []
+        for ts in times:
+            rows.append([
+                int(ts.timestamp() * 1000), "100", "101", "99", "100.5",
+                "2", int(ts.timestamp() * 1000) + 59999, "201", 10,
+                "1", "100.5", "0",
+            ])
+        csv_buffer = io.StringIO()
+        pd.DataFrame(rows).to_csv(csv_buffer, header=False, index=False)
+        archive = tmp_path / f"ETHUSDT-1m-{date}.zip"
+        with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr(f"ETHUSDT-1m-{date}.csv", csv_buffer.getvalue())
+        digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+        (tmp_path / f"{archive.name}.CHECKSUM").write_text(
+            f"{digest}  {archive.name}\\n"
+        )
 
     result = load_binance_1m(
         tmp_path, "ETHUSDT",
