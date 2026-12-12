@@ -16,6 +16,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.5"]
+market-data = ["ccxt>=4.4"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
